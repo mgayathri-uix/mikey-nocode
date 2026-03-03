@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mikey No Code — Build App With AI Accelerator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Epilogue:wght@300;400;500;600&family=Martian+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0D0D0D;
+    --surface: #141414;
+    --surface2: #1A1A1A;
+    --lime: #BFFF00;
+    --lime-dim: #99CC00;
+    --lime-glow: rgba(191,255,0,0.1);
+    --lime-border: rgba(191,255,0,0.2);
+    --white: #F2F2F2;
+    --mid: #555;
+    --muted: #333;
+    --text: #AAAAAA;
+    --rule: #222;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Epilogue', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 52px;
+    background: rgba(13,13,13,0.96);
+    border-bottom: 1px solid var(--rule);
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+  .logo span { color: var(--lime); }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .nav-tag {
+    font-family: 'Martian Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    letter-spacing: 0.06em;
+  }
+
+  .btn-nav {
+    background: var(--lime);
+    color: var(--bg);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 11px 22px;
+    text-decoration: none;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .btn-nav:hover { background: #D4FF33; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    padding-top: 70px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* big 5 watermark */
+  .hero-five {
+    position: absolute;
+    right: -60px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 700px;
+    color: rgba(191,255,0,0.03);
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+    letter-spacing: -0.06em;
+  }
+
+  .hero-top {
+    padding: 72px 52px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-kicker {
+    font-family: 'Martian Mono', monospace;
+    font-size: 11px;
+    color: var(--lime);
+    letter-spacing: 0.1em;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: up 0.5s 0.1s forwards;
+  }
+
+  .hero-headline {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(48px, 6.5vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin-bottom: 28px;
+    max-width: 860px;
+    opacity: 0;
+    animation: up 0.7s 0.2s forwards;
+  }
+
+  .hero-headline .lime { color: var(--lime); }
+  .hero-headline .outline {
+    -webkit-text-stroke: 2px var(--white);
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--text);
+    max-width: 560px;
+    line-height: 1.78;
+    margin-bottom: 44px;
+    opacity: 0;
+    animation: up 0.7s 0.32s forwards;
+  }
+  .hero-sub strong { color: var(--white); font-weight: 500; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--lime);
+    color: var(--bg);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 18px 36px;
+    text-decoration: none;
+    transition: background 0.15s, transform 0.2s, box-shadow 0.2s;
+    opacity: 0;
+    animation: up 0.6s 0.44s forwards;
+  }
+  .btn:hover {
+    background: #D4FF33;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 48px rgba(191,255,0,0.2);
+  }
+  .arr { transition: transform 0.2s; }
+  .btn:hover .arr { transform: translateX(4px); }
+
+  /* ── 5-DAY SPRINT BOARD ── */
+  .sprint-board {
+    margin-top: 64px;
+    border-top: 1px solid var(--rule);
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadein 0.8s 0.7s forwards;
+  }
+
+  .sprint-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 52px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  .sprint-title {
+    font-family: 'Martian Mono', monospace;
+    font-size: 11px;
+    color: var(--mid);
+    letter-spacing: 0.1em;
+  }
+
+  .sprint-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Martian Mono', monospace;
+    font-size: 10px;
+    color: var(--lime);
+    letter-spacing: 0.08em;
+  }
+
+  .sprint-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--lime);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--lime);
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* 5 day columns */
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr) 1.2fr;
+    background: var(--rule);
+    gap: 1px;
+  }
+
+  .day-col {
+    background: var(--surface);
+    padding: 28px 28px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+  .day-col:hover { background: var(--surface2); }
+
+  /* active day highlight */
+  .day-col.active {
+    background: rgba(191,255,0,0.04);
+  }
+  .day-col.active::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--lime);
+  }
+
+  .day-col.shipped {
+    background: rgba(191,255,0,0.06);
+  }
+
+  .day-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--mid);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .day-badge {
+    font-family: 'Martian Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+  }
+
+  .day-badge.done { background: var(--rule); color: var(--mid); }
+  .day-badge.active { background: var(--lime); color: var(--bg); }
+  .day-badge.locked { color: var(--muted); border: 1px solid var(--muted); }
+
+  .day-task {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .day-col.active .day-task { color: var(--lime); }
+
+  .day-desc {
+    font-family: 'Martian Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+  }
+
+  /* progress pip */
+  .day-pip {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .day-pip.done { background: var(--rule); }
+  .day-pip.active { background: var(--lime); animation: pipPulse 1.5s infinite; }
+  .day-pip.locked { opacity: 0.2; }
+
+  @keyframes pipPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(191,255,0,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(191,255,0,0); }
+  }
+
+  /* shipped column */
+  .shipped-col {
+    background: var(--lime);
+    padding: 28px 28px 32px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .shipped-top {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--bg);
+    letter-spacing: 0.04em;
+    margin-bottom: 16px;
+  }
+
+  .shipped-big {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--bg);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .shipped-sub {
+    font-family: 'Martian Mono', monospace;
+    font-size: 10px;
+    color: rgba(0,0,0,0.5);
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+  }
+
+  .shipped-icon {
+    font-size: 28px;
+    margin-top: 16px;
+  }
+
+  /* ── MIDDLE: OBJECTION CRUSHER ── */
+  .objections {
+    padding: 100px 52px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  .obj-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: end;
+    margin-bottom: 64px;
+  }
+
+  .obj-headline {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(36px, 4vw, 58px);
+    font-weight: 900;
+    line-height: 0.97;
+    letter-spacing: -0.03em;
+  }
+  .obj-headline span { color: var(--lime); }
+
+  .obj-sub {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.8;
+    max-width: 360px;
+  }
+
+  .obj-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--rule);
+  }
+
+  .obj-item {
+    background: var(--surface);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0;
+    transition: background 0.2s;
+  }
+  .obj-item:hover { background: rgba(191,255,0,0.03); }
+
+  .obj-excuse {
+    padding: 32px 36px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .obj-label {
+    font-family: 'Martian Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 10px;
+  }
+
+  .obj-excuse-text {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--mid);
+    text-decoration: line-through;
+    text-decoration-color: var(--muted);
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+  }
+
+  .obj-arrow {
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px;
+    color: var(--lime);
+    background: rgba(191,255,0,0.04);
+  }
+
+  .obj-fix {
+    padding: 32px 36px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .obj-fix-label {
+    font-family: 'Martian Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 10px;
+  }
+
+  .obj-fix-text {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+  }
+
+  /* ── CLIFFHANGER ── */
+  .cliff {
+    padding: 110px 52px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* dot grid */
+  .cliff::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(191,255,0,0.06) 1px, transparent 1px);
+    background-size: 36px 36px;
+    pointer-events: none;
+  }
+
+  /* SHIP watermark */
+  .cliff-wm {
+    position: absolute;
+    bottom: -120px;
+    right: -60px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 400px;
+    font-weight: 900;
+    color: rgba(191,255,0,0.03);
+    line-height: 1;
+    letter-spacing: -0.06em;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .cliff-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .cliff-kicker {
+    font-family: 'Martian Mono', monospace;
+    font-size: 11px;
+    color: var(--lime);
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+  }
+
+  .cliff-headline {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(44px, 5.5vw, 76px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+  .cliff-headline span { color: var(--lime); }
+  .cliff-headline .outline {
+    -webkit-text-stroke: 2px rgba(255,255,255,0.4);
+    color: transparent;
+  }
+
+  .cliff-body {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.8;
+    margin-bottom: 36px;
+    max-width: 420px;
+  }
+  .cliff-body strong { color: var(--white); font-weight: 500; }
+
+  .cliff-note {
+    display: block;
+    font-family: 'Martian Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    letter-spacing: 0.06em;
+    margin-top: 14px;
+  }
+
+  /* blurred curriculum board */
+  .board-wrap {
+    position: relative;
+  }
+
+  .board {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+
+  .board-top {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+  }
+
+  .board-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--lime);
+    letter-spacing: 0.02em;
+  }
+
+  .board-count {
+    font-family: 'Martian Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+  }
+
+  .board-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--rule);
+    filter: blur(5px);
+    opacity: 0.2;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .board-item {
+    background: var(--surface);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .bi-day {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--lime);
+    background: rgba(191,255,0,0.08);
+    padding: 4px 10px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    min-width: 52px;
+    text-align: center;
+  }
+
+  .bi-title {
+    font-family: 'Epilogue', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    flex: 1;
+  }
+
+  .bi-tool {
+    font-family: 'Martian Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .board-overlay {
+    position: absolute;
+    inset: 0;
+    top: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    background: rgba(13,13,13,0.7);
+    backdrop-filter: blur(2px);
+  }
+
+  .lock-icon { font-size: 24px; }
+
+  .lock-label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--lime);
+    letter-spacing: -0.01em;
+  }
+
+  .lock-sub {
+    font-family: 'Martian Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    letter-spacing: 0.06em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes up {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes fadein {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.on { opacity: 1; transform: none; }
+  .d1 { transition-delay: 0.12s; }
+  .d2 { transition-delay: 0.24s; }
+  .d3 { transition-delay: 0.36s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">MIKEY<span>.</span>NOCODE</div>
+  <div class="nav-right">
+    <div class="nav-tag">// idea → shipped in 5 days</div>
+    <a href="#" class="btn-nav">Start Building Now →</a>
+  </div>
+</nav>
+
+<!-- ① HERO -->
+<section class="hero">
+  <div class="hero-five">5</div>
+
+  <div class="hero-top">
+    <div class="hero-kicker">// build_app_with_ai.accelerator — $49/month</div>
+
+    <h1 class="hero-headline">
+      Build Real Apps<br>
+      With AI — <span class="lime">No Code,</span><br>
+      <span class="outline">No Excuses.</span>
+    </h1>
+
+    <p class="hero-sub">
+      The Build App With AI Accelerator gives you everything you need to go from idea to live product — <strong>using the most powerful no-code and AI tools available today.</strong> Your first app ships in 5 days.
+    </p>
+
+    <a href="#" class="btn">
+      Start Building Now <span class="arr">→</span>
+    </a>
+  </div>
+
+  <!-- 5-DAY SPRINT BOARD -->
+  <div class="sprint-board">
+    <div class="sprint-header">
+      <div class="sprint-title">// your_5_day_sprint.board — live preview</div>
+      <div class="sprint-status">
+        <div class="sprint-dot"></div>
+        SESSION ACTIVE
+      </div>
+    </div>
+
+    <div class="days-grid">
+      <!-- Day 1 -->
+      <div class="day-col">
+        <div class="day-num">
+          DAY 01
+          <div class="day-badge done">DONE ✓</div>
+        </div>
+        <div class="day-task">Idea → Validated Concept</div>
+        <div class="day-desc">Pick your app idea. Validate the problem. Define who it's for and what it does. No overthinking.</div>
+        <div class="day-pip done">✓</div>
+      </div>
+
+      <!-- Day 2 -->
+      <div class="day-col">
+        <div class="day-num">
+          DAY 02
+          <div class="day-badge done">DONE ✓</div>
+        </div>
+        <div class="day-task">Design → First Screens</div>
+        <div class="day-desc">Build your app's core screens using AI prompts. No design degree. No Figma skills needed.</div>
+        <div class="day-pip done">✓</div>
+      </div>
+
+      <!-- Day 3 ACTIVE -->
+      <div class="day-col active">
+        <div class="day-num">
+          DAY 03
+          <div class="day-badge active">ACTIVE →</div>
+        </div>
+        <div class="day-task">Build → Working App</div>
+        <div class="day-desc">Connect logic, add features, wire up your database. Mikey walks you through every click.</div>
+        <div class="day-pip active">→</div>
+      </div>
+
+      <!-- Day 4 -->
+      <div class="day-col">
+        <div class="day-num">
+          DAY 04
+          <div class="day-badge locked">LOCKED</div>
+        </div>
+        <div class="day-task">Polish → Add Payments</div>
+        <div class="day-desc">Add Stripe. Clean up the UI. Make it feel like a real product that people will actually pay for.</div>
+        <div class="day-pip locked">🔒</div>
+      </div>
+
+      <!-- Day 5 -->
+      <div class="day-col">
+        <div class="day-num">
+          DAY 05
+          <div class="day-badge locked">LOCKED</div>
+        </div>
+        <div class="day-task">Launch → First Users</div>
+        <div class="day-desc">Deploy live. Share it. Get your first sign-ups. Mikey shows you exactly how he launches every time.</div>
+        <div class="day-pip locked">🔒</div>
+      </div>
+
+      <!-- SHIPPED -->
+      <div class="shipped-col">
+        <div>
+          <div class="shipped-top">DAY 5 →</div>
+          <div class="shipped-big">SHIPPED. 🚀</div>
+          <div class="shipped-sub">Your app. Live.<br>Real users. Real product.<br>Built by you.</div>
+        </div>
+        <a href="#" style="display:inline-block;background:var(--bg);color:var(--lime);font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;padding:12px 20px;text-decoration:none;letter-spacing:-0.01em;transition:background 0.15s;" onmouseover="this.style.background='#1a1a1a'" onmouseout="this.style.background='var(--bg)'">Join Now →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ② OBJECTION CRUSHER -->
+<section class="objections">
+  <div class="obj-header reveal">
+    <h2 class="obj-headline">
+      No More<br>
+      <span>Excuses.</span>
+    </h2>
+    <p class="obj-sub">
+      You don't need a CS degree. You don't need a co-founder who codes. You just need the right tools and someone who's already figured out the fastest path from idea to launch.
+    </p>
+  </div>
+
+  <div class="obj-list">
+    <div class="obj-item reveal">
+      <div class="obj-excuse">
+        <div class="obj-label">// The Excuse</div>
+        <div class="obj-excuse-text">I don't know how to code so I can't build an app</div>
+      </div>
+      <div class="obj-arrow">→</div>
+      <div class="obj-fix">
+        <div class="obj-fix-label">// The Fix</div>
+        <div class="obj-fix-text">Base44 + AI lets you describe your app and watch it get built — zero code written</div>
+      </div>
+    </div>
+
+    <div class="obj-item reveal d1">
+      <div class="obj-excuse">
+        <div class="obj-label">// The Excuse</div>
+        <div class="obj-excuse-text">I need a developer or co-founder to build something real</div>
+      </div>
+      <div class="obj-arrow">→</div>
+      <div class="obj-fix">
+        <div class="obj-fix-label">// The Fix</div>
+        <div class="obj-fix-text">Mikey ships full apps solo — with AI as his entire tech team</div>
+      </div>
+    </div>
+
+    <div class="obj-item reveal d2">
+      <div class="obj-excuse">
+        <div class="obj-label">// The Excuse</div>
+        <div class="obj-excuse-text">It'll take months to build something I can actually sell</div>
+      </div>
+      <div class="obj-arrow">→</div>
+      <div class="obj-fix">
+        <div class="obj-fix-label">// The Fix</div>
+        <div class="obj-fix-text">The 5-day sprint framework gets you from idea to live product with paying users this week</div>
+      </div>
+    </div>
+
+    <div class="obj-item reveal">
+      <div class="obj-excuse">
+        <div class="obj-label">// The Excuse</div>
+        <div class="obj-excuse-text">No-code tools aren't powerful enough for a real SaaS</div>
+      </div>
+      <div class="obj-arrow">→</div>
+      <div class="obj-fix">
+        <div class="obj-fix-label">// The Fix</div>
+        <div class="obj-fix-text">Members are shipping subscription SaaS apps, cloning popular tools, and collecting real payments — this week</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ CLIFFHANGER -->
+<section class="cliff">
+  <div class="cliff-wm">SHIP</div>
+
+  <div class="cliff-inner">
+    <div class="reveal">
+      <div class="cliff-kicker">// inside the accelerator</div>
+      <h2 class="cliff-headline">
+        YOUR APP.<br>
+        <span>LIVE.</span><br>
+        <span class="outline">THIS WEEK.</span>
+      </h2>
+      <p class="cliff-body">
+        <strong>The tools are ready. The blueprint is built.</strong> Mikey has already figured out the fastest path from idea to launch — and built an accelerator so you don't have to figure it out alone. $49/month gets you in.
+      </p>
+      <a href="#" class="btn">Start Building Now →</a>
+      <span class="cliff-note">// $49/month · content updated weekly · cancel anytime</span>
+    </div>
+
+    <!-- blurred sprint board -->
+    <div class="board-wrap reveal d2">
+      <div class="board">
+        <div class="board-top">
+          <div class="board-title">BUILD APP WITH AI — CURRICULUM</div>
+          <div class="board-count">5 days · 20+ lessons</div>
+        </div>
+        <div class="board-items">
+          <div class="board-item">
+            <div class="bi-day">DAY 01</div>
+            <div class="bi-title">Idea Validation & App Scoping</div>
+            <div class="bi-tool">Base44</div>
+          </div>
+          <div class="board-item">
+            <div class="bi-day">DAY 02</div>
+            <div class="bi-title">AI-Generated UI & Screen Design</div>
+            <div class="bi-tool">Lovable</div>
+          </div>
+          <div class="board-item">
+            <div class="bi-day">DAY 03</div>
+            <div class="bi-title">Logic, Database & Core Features</div>
+            <div class="bi-tool">Supabase</div>
+          </div>
+          <div class="board-item">
+            <div class="bi-day">DAY 04</div>
+            <div class="bi-title">Stripe Payments + Polish</div>
+            <div class="bi-tool">Stripe</div>
+          </div>
+          <div class="board-item">
+            <div class="bi-day">DAY 05</div>
+            <div class="bi-title">Deploy, Launch & First Users</div>
+            <div class="bi-tool">Vercel</div>
+          </div>
+          <div class="board-item">
+            <div class="bi-day">BONUS</div>
+            <div class="bi-title">Clone Popular SaaS Apps</div>
+            <div class="bi-tool">Weekly</div>
+          </div>
+        </div>
+        <div class="board-overlay">
+          <div class="lock-icon">🔒</div>
+          <div class="lock-label">Join to Unlock</div>
+          <div class="lock-sub">// $49/month · full access</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(e => e.forEach(x => x.isIntersecting && x.target.classList.add('on')), { threshold: 0.08 });
+  els.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
